@@ -7,7 +7,7 @@ A clean, modular UI test automation framework built with **Java 21**, **Selenium
 ## Architecture & Design Patterns
 
 The framework follows the **Page Object Model (POM)** pattern to separate UI element locators and page interactions from test logic and assertions:
-
+```text
 laragym-selenium-framework/
 ├── src/
 │   ├── main/java/com/laragym/
@@ -23,7 +23,7 @@ laragym-selenium-framework/
 │       └── SubscriptionsTest.java       # Functional, boundary, and negative tests for Subscriptions
 ├── testng.xml                           # Unified TestNG regression suite configuration
 └── pom.xml                              # Maven dependencies and build configuration
-
+```
 ### Key Technical Highlights
 * **Asynchronous UI Handling (SvelteKit):** Eliminates flaky tests by replacing static sleeps with custom `WebDriverWait` conditions tailored for SvelteKit hydration, dynamic API dropdowns (`svelte-select`), and Skeleton UI toast notifications.
 * **Single-Session Setup (`@BeforeClass`):** Authenticates once per test class to prevent session thrashing and significantly reduce suite execution time.
