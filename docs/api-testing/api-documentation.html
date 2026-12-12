@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LaraGym REST API Documentation</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --surface: #121931;
+    --surface-2: #182242;
+    --border: #26335d;
+    --text: #e6ebf5;
+    --muted: #9aa7c7;
+    --accent: #4f8cff;
+    --get: #10b981;
+    --post: #3b82f6;
+    --put: #f59e0b;
+    --delete: #ef4444;
+    --code-bg: #080c18;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    display: flex;
+    min-height: 100vh;
+  }
+  /* Sidebar */
+  .sidebar {
+    width: 310px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    overflow-y: auto;
+    padding: 20px 16px 40px;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .brand h1 {
+    font-size: 1.15rem;
+    margin: 0;
+    color: #fff;
+  }
+  .version-pill {
+    font-size: 0.72rem;
+    background: rgba(79,140,255,0.18);
+    color: #93b8ff;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(79,140,255,0.35);
+  }
+  .search-box {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: var(--text);
+    font-size: 0.875rem;
+    margin-bottom: 16px;
+  }
+  .search-box:focus { outline: 1px solid var(--accent); }
+  .nav-group { margin-bottom: 16px; }
+  .nav-group-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 8px 6px;
+    font-weight: 700;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.84rem;
+    transition: background 0.15s;
+  }
+  .nav-item:hover { background: var(--surface-2); }
+  .badge-sm {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    min-width: 46px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .m-GET { background: rgba(16,185,129,0.18); color: #34d399; }
+  .m-POST { background: rgba(59,130,246,0.18); color: #60a5fa; }
+  .m-PUT { background: rgba(245,158,11,0.18); color: #fbbf24; }
+  .m-DELETE { background: rgba(239,68,68,0.18); color: #f87171; }
+
+  /* Main content */
+  .main {
+    margin-left: 310px;
+    flex: 1;
+    padding: 32px 44px 80px;
+    max-width: 1180px;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+  .hero h2 { margin: 0 0 8px; font-size: 1.7rem; }
+  .hero p { color: var(--muted); margin: 0 0 18px; }
+  .config-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .config-field label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .config-field input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+  }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .stat-box {
+    background: rgba(8,12,24,0.55);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stat-box .k { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-box .v { font-size: 0.95rem; font-weight: 600; margin-top: 3px; word-break: break-all; }
+
+  .section-header {
+    margin: 42px 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header h2 { margin: 0 0 6px; font-size: 1.4rem; }
+  .section-header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+  .endpoint-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .ep-head {
+    padding: 16px 20px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ep-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .method-badge {
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+  .ep-path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+    color: #fff;
+    font-weight: 600;
+  }
+  .ep-name { font-weight: 600; color: var(--muted); font-size: 0.9rem; }
+  .auth-pill {
+    font-size: 0.74rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .auth-public { background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+  .auth-member { background: rgba(59,130,246,0.14); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .auth-admin { background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+
+  .ep-body { padding: 20px; }
+  .ep-desc { margin: 0 0 12px; }
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: rgba(8,12,24,0.45);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .meta-line code { color: #cbd5e1; }
+  .note-box {
+    background: rgba(245,158,11,0.1);
+    border-left: 3px solid #f59e0b;
+    padding: 9px 12px;
+    border-radius: 4px;
+    font-size: 0.86rem;
+    margin-bottom: 16px;
+    color: #fde68a;
+  }
+  h4 {
+    margin: 18px 0 8px;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    margin-bottom: 12px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: rgba(255,255,255,0.06);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.83em;
+  }
+  .req-yes { color: #f87171; font-weight: 700; font-size: 0.76rem; }
+  .req-no { color: var(--muted); font-size: 0.76rem; }
+
+  .code-wrap {
+    position: relative;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .code-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .copy-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-btn:hover { opacity: 0.9; }
+  .copy-btn.copied { background: #10b981; }
+  pre {
+    margin: 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    color: #dbeafe;
+  }
+
+  .resp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .resp-tab {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .resp-tab.active { border-color: var(--accent); background: rgba(79,140,255,0.16); }
+  .s-2xx { color: #34d399; }
+  .s-4xx { color: #fbbf24; }
+  .s-err { color: #f87171; }
+  .resp-panel { display: none; }
+  .resp-panel.active { display: block; }
+
+  .notes-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-top: 36px;
+  }
+  .notes-section ul { margin: 10px 0 0; padding-left: 20px; }
+  .notes-section li { margin-bottom: 8px; color: var(--text); }
+
+  @media (max-width: 960px) {
+    .sidebar { position: static; width: 100%; height: auto; }
+    .main { margin-left: 0; padding: 20px; }
+    body { flex-direction: column; }
+    .config-bar { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>LaraGym API</h1>
+      <span class="version-pill">55 Endpoints</span>
+    </div>
+    <input type="text" id="searchInput" class="search-box" placeholder="Search path, method, or name..." />
+    <div id="sidebarNav"></div>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <h2>LaraGym REST API Reference</h2>
+      <p>Complete, implementation-grounded API specification for the LaraGym Gym Management System (Laravel + Sanctum). Configure your Base URL and Bearer Token below to dynamically update all copyable cURL commands.</p>
+
+      <div class="overview-grid">
+        <div class="stat-box"><div class="k">Protocol</div><div class="v">HTTP/1.1 (HTTPS in production)</div></div>
+        <div class="stat-box"><div class="k">API Prefix</div><div class="v">/api</div></div>
+        <div class="stat-box"><div class="k">Authentication</div><div class="v">Laravel Sanctum Bearer Token</div></div>
+        <div class="stat-box"><div class="k">Rate Limit</div><div class="v">60 requests / minute (per user or IP)</div></div>
+      </div>
+
+      <div class="config-bar">
+        <div class="config-field">
+          <label for="baseUrlInput">Base URL (no trailing slash)</label>
+          <input type="text" id="baseUrlInput" value="http://127.0.0.1:8000/api" />
+        </div>
+        <div class="config-field">
+          <label for="tokenInput">Bearer Token (auto-injected into protected cURLs)</label>
+          <input type="text" id="tokenInput" placeholder="Paste access_token from /auth/login..." value="YOUR_ACCESS_TOKEN" />
+        </div>
+      </div>
+    </section>
+
+    <div id="docsContainer"></div>
+
+    <section class="notes-section" id="implementation-notes">
+      <h3>Codebase Observations & Best-Practice Recommendations</h3>
+      <ul>
+        <li><strong>Avatar Upload Authorization Mismatch:</strong> <code>POST /api/users/{user}/avatar</code> is registered inside the <code>admin</code> middleware group, whereas the Member PWA calls it for self-service avatar uploads (which returns <code>403 Forbidden</code> for non-admins). Recommendation: expose <code>POST /api/me/avatar</code> or authorize self-ownership in <code>UserAvatarController</code>.</li>
+        <li><strong>Update Response Inconsistency:</strong> <code>PUT /cycles/{id}</code>, <code>PUT /services/{id}</code>, <code>PUT /branches/{id}</code>, <code>PUT /packages/{id}</code>, and <code>PUT /activities/{id}</code> return a bare boolean <code>true</code>, whereas <code>PUT /subscriptions/{id}</code> and <code>PUT /users/{id}</code> return the updated resource JSON.</li>
+        <li><strong>User Status Update Gap:</strong> <code>UserController@update</code> updates <code>name</code>, <code>email</code>, <code>password</code>, and profile fields, but does not process <code>status</code> even though the Admin UI sends it.</li>
+        <li><strong>MySQL-Specific Month Filter:</strong> <code>GET /api/me/attendance?month=YYYY-MM</code> uses MySQL's <code>DATE_FORMAT(checked_in_at, '%Y-%m')</code>, which will fail with SQL errors if the backend runs on SQLite.</li>
+        <li><strong>Subscriptions List Dual Response Shape:</strong> <code>GET /api/subscriptions?user_id=2</code> returns a flat JSON array, whereas omitting <code>user_id</code> (or using <code>filter[user_id]=2</code>) returns a standard Laravel paginated object.</li>
+      </ul>
+    </section>
+  </main>
+
+<script>
+const API_GROUPS = [{"id": "auth", "name": "Authentication & Verification", "description": "Public and Sanctum-authenticated endpoints for user registration, token issuance, session logout, token refresh, email verification, and password recovery.", "endpoints": [{"id": "auth-register", "name": "Register Member", "method": "POST", "path": "/auth/register", "auth": "Public", "description": "Registers a new non-admin gym member account. Automatically generates a 12-character zero-padded account number, creates an associated blank profile record, and dispatches Laravel's Registered event.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "Ensures JSON error responses on validation failure."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON request payload."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": true, "rules": "required|string", "desc": "Full name of the new member.", "example": "Jane Doe"}, {"name": "email", "type": "string", "required": true, "rules": "required|email|unique:users,email", "desc": "Unique email address for login.", "example": "jane.doe@example.com"}, {"name": "password", "type": "string", "required": true, "rules": "required|string|min:5|max:20", "desc": "Account password (5-20 characters).", "example": "secret123"}, {"name": "password_confirmation", "type": "string", "required": true, "rules": "required|string|min:5|max:20|same:password", "desc": "Must match password.", "example": "secret123"}], "body_example": {"name": "Jane Doe", "email": "jane.doe@example.com", "password": "secret123", "password_confirmation": "secret123"}, "responses": [{"status": 201, "label": "Created", "desc": "Member account created successfully.", "body": {"success": true}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed (missing field, invalid email, duplicate email, or password mismatch).", "body": {"message": "The email has already been taken.", "errors": {"email": ["The email has already been taken."]}}}, {"status": 429, "label": "Too Many Requests", "desc": "Rate limit exceeded (60 requests/minute).", "body": {"message": "Too Many Attempts."}}]}, {"id": "auth-login", "name": "Login", "method": "POST", "path": "/auth/login", "auth": "Public", "description": "Authenticates a user (member or admin) with email and password and issues a Laravel Sanctum Personal Access Token (Bearer token).", "notes": "Validation checks that the email exists in the users table before attempting authentication (returning 422 if unregistered, and 401 if password is wrong).", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "Ensures JSON error responses."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON request payload."}], "body_type": "json", "body_params": [{"name": "email", "type": "string", "required": true, "rules": "required|email|exists:users,email", "desc": "Registered account email address.", "example": "admin@admin.com"}, {"name": "password", "type": "string", "required": true, "rules": "required|string|min:5|max:20", "desc": "Account password.", "example": "password"}], "body_example": {"email": "admin@admin.com", "password": "password"}, "responses": [{"status": 200, "label": "OK", "desc": "Authentication succeeded; returns Bearer token and user object.", "body": {"success": true, "token_type": "Bearer", "access_token": "1|3WLcJn6tdXd25Hjp8PCssnw3mJYpJFQovfNrC2Mj7243696d", "user": {"id": 1, "name": "Admin", "email": "admin@admin.com", "email_verified_at": "2026-11-18T21:13:00.000000Z", "is_admin": true, "status": "active", "avatar": null, "account_number": "000000000001", "initial": "A", "created_at": "2026-11-18T21:13:00.000000Z", "updated_at": "2026-11-18T21:13:00.000000Z", "deleted_at": null}}}, {"status": 401, "label": "Unauthorized", "desc": "Invalid password for existing account.", "body": {"message": "invalid login credentials", "success": false}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Email does not exist or field validation failed.", "body": {"message": "The selected email is invalid.", "errors": {"email": ["The selected email is invalid."]}}}]}, {"id": "auth-logout", "name": "Logout", "method": "POST", "path": "/auth/logout", "auth": "Bearer (Authenticated)", "description": "Revokes all Sanctum personal access tokens belonging to the currently authenticated user.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Valid Sanctum Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "All tokens revoked.", "body": {"success": true}}, {"status": 401, "label": "Unauthorized", "desc": "Missing or invalid Bearer token.", "body": {"message": "unauthenticated"}}]}, {"id": "auth-refresh", "name": "Refresh Token", "method": "POST", "path": "/auth/refresh", "auth": "Bearer (Authenticated)", "description": "Issues a fresh Sanctum personal access token for the currently authenticated user.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Valid Sanctum Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "New Bearer token generated.", "body": {"success": true, "token_type": "Bearer", "access_token": "2|rFBEchbs5w1WpEOa4LUrPUHZlAwDqdBE5BQG09Kyd25cd98f"}}, {"status": 401, "label": "Unauthorized", "desc": "Missing or invalid Bearer token.", "body": {"message": "unauthenticated"}}]}, {"id": "auth-verify", "name": "Verify Email Address", "method": "POST", "path": "/auth/verify/{id}/{hash}", "auth": "Public (Signed URL)", "description": "Marks a user's email as verified using a Laravel temporary signed verification URL.", "notes": "Requires valid Laravel signed URL query parameters (`expires` and `signature`).", "path_params": [{"name": "id", "type": "integer", "required": true, "desc": "Target user ID.", "example": "2"}, {"name": "hash", "type": "string", "required": true, "desc": "SHA-1 hash of the user's email address.", "example": "a1b2c3d4e5f6..."}], "query_params": [{"name": "expires", "type": "integer", "required": true, "desc": "Unix timestamp when the signature expires.", "example": "1764930000"}, {"name": "signature", "type": "string", "required": true, "desc": "HMAC-SHA256 URL signature generated by Laravel.", "example": "9f86d081884c7d659a2feaa0c55ad015..."}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Email verified successfully (or already verified).", "body": {"success": true}}, {"status": 400, "label": "Bad Request", "desc": "Missing, expired, or invalid URL signature.", "body": {"message": "invalid verification token", "success": false}}, {"status": 404, "label": "Not Found", "desc": "Valid signature, but user ID does not exist.", "body": {"message": "No query results for model [App\\Models\\User] 1000"}}]}, {"id": "auth-resend", "name": "Resend Email Verification", "method": "POST", "path": "/auth/resend", "auth": "Public", "description": "Resends the email verification notification to an unverified user.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON request payload."}], "body_type": "json", "body_params": [{"name": "email", "type": "string", "required": true, "rules": "required|email", "desc": "Email address of the unverified account.", "example": "jane.doe@example.com"}], "body_example": {"email": "jane.doe@example.com"}, "responses": [{"status": 200, "label": "OK", "desc": "Verification email dispatched.", "body": {"success": true}}, {"status": 400, "label": "Bad Request", "desc": "User's email is already verified.", "body": {"message": "user must already been verified", "success": false}}, {"status": 404, "label": "Not Found", "desc": "No user found with the provided email.", "body": {"message": "No query results for model [App\\Models\\User]."}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Missing or invalid email format.", "body": {"message": "The email field is required.", "errors": {"email": ["The email field is required."]}}}]}, {"id": "auth-forgot", "name": "Forgot Password", "method": "POST", "path": "/auth/forgot", "auth": "Public", "description": "Initiates the password recovery workflow by generating a password reset token and sending a ForgotPassword notification email.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON request payload."}], "body_type": "json", "body_params": [{"name": "email", "type": "string", "required": true, "rules": "required|email", "desc": "Registered email address.", "example": "admin@admin.com"}], "body_example": {"email": "admin@admin.com"}, "responses": [{"status": 200, "label": "OK", "desc": "Password reset link sent.", "body": {"success": true}}, {"status": 400, "label": "Bad Request", "desc": "Email does not exist or broker could not send reset link.", "body": {"message": "unable to process request", "success": false}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Invalid or missing email field.", "body": {"message": "The email field is required.", "errors": {"email": ["The email field is required."]}}}]}, {"id": "auth-reset", "name": "Reset Password", "method": "POST", "path": "/auth/reset", "auth": "Public", "description": "Validates the password reset token, updates the user's password hash, rotates remember_token, and triggers PasswordReset event.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON request payload."}], "body_type": "json", "body_params": [{"name": "token", "type": "string", "required": true, "rules": "required", "desc": "Reset token from password_resets / email link.", "example": "c4ca4238a0b923820dcc509a6f75849b"}, {"name": "email", "type": "string", "required": true, "rules": "required|email", "desc": "User email address.", "example": "admin@admin.com"}, {"name": "password", "type": "string", "required": true, "rules": "required|min:8|confirmed", "desc": "New password (minimum 8 characters).", "example": "NewPassword123"}, {"name": "password_confirmation", "type": "string", "required": true, "rules": "required|same:password", "desc": "Must match new password.", "example": "NewPassword123"}], "body_example": {"token": "c4ca4238a0b923820dcc509a6f75849b", "email": "admin@admin.com", "password": "NewPassword123", "password_confirmation": "NewPassword123"}, "responses": [{"status": 200, "label": "OK", "desc": "Password reset successfully.", "body": {"success": true}}, {"status": 400, "label": "Bad Request", "desc": "Invalid/expired token or mismatched email.", "body": {"message": "unable to reset password", "success": false}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed (e.g., password < 8 chars or unconfirmed).", "body": {"message": "The password must be at least 8 characters.", "errors": {"password": ["The password must be at least 8 characters."]}}}]}]}, {"id": "me", "name": "Member Self-Service (/me)", "description": "Endpoints available to any Sanctum-authenticated user (both members and admins) to manage their own profile, password, subscriptions, and attendance.", "endpoints": [{"id": "me-show", "name": "Get Current User Profile", "method": "GET", "path": "/me", "auth": "Bearer (Authenticated)", "description": "Returns the currently authenticated user's account along with their eager-loaded `profile` and assigned `branches`.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Valid Sanctum Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Authenticated user with profile and branches.", "body": {"id": 2, "name": "Jane Doe", "email": "jane.doe@example.com", "is_admin": false, "status": "active", "avatar": null, "account_number": "000000000002", "initial": "JD", "profile": {"id": 2, "user_id": 2, "contact_number": "+1 555 0100", "address": "123 Main St", "city": "Austin", "state": "TX", "country": "US", "postcode": "78701", "newsletter": 0}, "branches": [{"id": 1, "name": "Downtown Club", "status": "active", "description": "Main facility"}]}}, {"status": 401, "label": "Unauthorized", "desc": "Missing or invalid Bearer token.", "body": {"message": "unauthenticated"}}]}, {"id": "me-update", "name": "Update Current User Profile", "method": "PUT", "path": "/me", "auth": "Bearer (Authenticated)", "description": "Creates or updates the authenticated user's demographic profile fields (`profiles` table) and returns the refreshed user with `profile` and `branches`.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON request payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Valid Sanctum Bearer token."}], "body_type": "json", "body_params": [{"name": "contact_number", "type": "string", "required": false, "rules": "nullable|string|max:20", "desc": "Member phone number.", "example": "+1 555 0199"}, {"name": "address", "type": "string", "required": false, "rules": "nullable|string|max:255", "desc": "Street address.", "example": "450 Fitness Ave"}, {"name": "city", "type": "string", "required": false, "rules": "nullable|string|max:100", "desc": "City name.", "example": "Austin"}, {"name": "state", "type": "string", "required": false, "rules": "nullable|string|max:100", "desc": "State or province.", "example": "TX"}, {"name": "country", "type": "string", "required": false, "rules": "nullable|string|max:100", "desc": "Country name or code.", "example": "USA"}, {"name": "postcode", "type": "string", "required": false, "rules": "nullable|string|max:20", "desc": "ZIP / Postal code.", "example": "78701"}], "body_example": {"contact_number": "+1 555 0199", "address": "450 Fitness Ave", "city": "Austin", "state": "TX", "country": "USA", "postcode": "78701"}, "responses": [{"status": 200, "label": "OK", "desc": "Profile updated; returns user with profile and branches.", "body": {"id": 2, "name": "Jane Doe", "email": "jane.doe@example.com", "profile": {"id": 2, "user_id": 2, "contact_number": "+1 555 0199", "address": "450 Fitness Ave", "city": "Austin", "state": "TX", "country": "USA", "postcode": "78701"}, "branches": []}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated request.", "body": {"message": "unauthenticated"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Field exceeds maximum character length.", "body": {"message": "The contact number must not be greater than 20 characters.", "errors": {"contact_number": ["The contact number must not be greater than 20 characters."]}}}]}, {"id": "me-password", "name": "Update Current User Password", "method": "PUT", "path": "/me/password", "auth": "Bearer (Authenticated)", "description": "Updates the authenticated user's password after verifying their current password hash.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON request payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Valid Sanctum Bearer token."}], "body_type": "json", "body_params": [{"name": "current_password", "type": "string", "required": true, "rules": "required|string", "desc": "User's existing password.", "example": "password"}, {"name": "password", "type": "string", "required": true, "rules": "required|string|min:8|confirmed", "desc": "New password (min 8 chars).", "example": "newSecurePass2026"}, {"name": "password_confirmation", "type": "string", "required": true, "rules": "required|string", "desc": "Must match new password.", "example": "newSecurePass2026"}], "body_example": {"current_password": "password", "password": "newSecurePass2026", "password_confirmation": "newSecurePass2026"}, "responses": [{"status": 200, "label": "OK", "desc": "Password updated.", "body": {"message": "Password updated successfully."}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Incorrect current_password or new password validation failure.", "body": {"message": "The provided password does not match your current password.", "errors": {"current_password": ["The provided password does not match your current password."]}}}]}, {"id": "me-subscriptions", "name": "List My Subscriptions", "method": "GET", "path": "/me/subscriptions", "auth": "Bearer (Authenticated)", "description": "Returns paginated subscriptions belonging solely to the authenticated user, ordered newest first, with eager-loaded `package`, `package.cycle`, and `package.services`.", "path_params": [], "query_params": [{"name": "page", "type": "integer", "required": false, "desc": "Pagination page number (default: 1).", "example": "1"}, {"name": "per_page", "type": "integer", "required": false, "desc": "Items per page (default: 15).", "example": "15"}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Valid Sanctum Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Paginated list of user's subscriptions.", "body": {"current_page": 1, "data": [{"id": 1, "user_id": 2, "package_id": 1, "interval": 1, "status": "active", "expires_at": "2026-12-31 00:00:00", "package": {"id": 1, "name": "Gold Monthly", "amount": 49.99, "cycle": {"id": 1, "name": "Monthly", "num_days": 30}, "services": [{"id": 1, "name": "Gym Floor"}]}}], "per_page": 15, "total": 1}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}]}, {"id": "me-attendance", "name": "List My Attendance Records", "method": "GET", "path": "/me/attendance", "auth": "Bearer (Authenticated)", "description": "Returns paginated attendance check-in records from the `attendances` table for the authenticated user, ordered by `checked_in_at` descending, with optional month filter.", "notes": "Uses MySQL `DATE_FORMAT(checked_in_at, '%Y-%m')` when `month` is supplied; on SQLite this query parameter triggers a SQL error unless using MySQL.", "path_params": [], "query_params": [{"name": "month", "type": "string", "required": false, "desc": "Optional year-month filter (`YYYY-MM`).", "example": "2026-11"}, {"name": "page", "type": "integer", "required": false, "desc": "Pagination page number (default: 1).", "example": "1"}, {"name": "per_page", "type": "integer", "required": false, "desc": "Items per page (default: 15).", "example": "15"}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Valid Sanctum Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Paginated attendance records with branch details.", "body": {"current_page": 1, "data": [{"id": 1, "user_id": 2, "branch_id": 1, "checked_in_at": "2026-11-18T14:30:00.000000Z", "branch": {"id": 1, "name": "Downtown Club", "status": "active"}}], "per_page": 15, "total": 1}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}]}]}, {"id": "cycles", "name": "Billing Cycles", "description": "Admin endpoints for configuring membership billing cycles (duration intervals in days). Supports Spatie QueryBuilder filtering and pagination.", "endpoints": [{"id": "cycles-index", "name": "List Billing Cycles", "method": "GET", "path": "/cycles", "auth": "Bearer (Admin)", "description": "Returns a paginated list of billing cycles. Supports partial name search and exact status filtering.", "path_params": [], "query_params": [{"name": "filter[name]", "type": "string", "required": false, "desc": "Partial match filter on cycle name.", "example": "Month"}, {"name": "filter[status]", "type": "string", "required": false, "desc": "Exact filter (`active`, `inactive`, `deleted`).", "example": "active"}, {"name": "page", "type": "integer", "required": false, "desc": "Page number (default: 1).", "example": "1"}, {"name": "per_page", "type": "integer", "required": false, "desc": "Records per page (default: 15).", "example": "15"}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Paginated list of cycles.", "body": {"current_page": 1, "data": [{"id": 1, "name": "Monthly", "num_days": 30, "status": "active", "description": "30-day billing cycle", "created_at": "2026-11-18T21:13:00.000000Z"}], "per_page": 15, "total": 1}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Authenticated user is not an admin.", "body": {"message": "You are not allowed to access resource."}}]}, {"id": "cycles-store", "name": "Create Billing Cycle", "method": "POST", "path": "/cycles", "auth": "Bearer (Admin)", "description": "Creates a new billing cycle with a positive day count.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": true, "rules": "required|string|max:255", "desc": "Display name of the cycle.", "example": "Quarterly"}, {"name": "num_days", "type": "integer", "required": true, "rules": "required|integer|gt:0", "desc": "Number of days (> 0).", "example": 90}, {"name": "status", "type": "string", "required": true, "rules": "required|string|in:active,inactive,deleted", "desc": "Cycle status.", "example": "active"}, {"name": "description", "type": "string", "required": true, "rules": "required|string|max:255", "desc": "Cycle description.", "example": "Quarterly 90-day billing cycle"}], "body_example": {"name": "Quarterly", "num_days": 90, "status": "active", "description": "Quarterly 90-day billing cycle"}, "responses": [{"status": 200, "label": "OK", "desc": "Billing cycle created; returns created model.", "body": {"name": "Quarterly", "num_days": 90, "status": "active", "description": "Quarterly 90-day billing cycle", "id": 5, "created_at": "2026-12-05T08:00:00.000000Z", "updated_at": "2026-12-05T08:00:00.000000Z"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "User is not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed (e.g. num_days <= 0).", "body": {"message": "The num days must be greater than 0.", "errors": {"num_days": ["The num days must be greater than 0."]}}}]}, {"id": "cycles-show", "name": "Get Billing Cycle", "method": "GET", "path": "/cycles/{cycle}", "auth": "Bearer (Admin)", "description": "Retrieves a single billing cycle by its ID.", "path_params": [{"name": "cycle", "type": "integer", "required": true, "desc": "Cycle ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Cycle details.", "body": {"id": 1, "name": "Monthly", "num_days": 30, "status": "active", "description": "30 days"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "User is not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Cycle does not exist.", "body": {"message": "No query results for model [App\\Models\\Cycle] 999"}}]}, {"id": "cycles-update", "name": "Update Billing Cycle", "method": "PUT", "path": "/cycles/{cycle}", "auth": "Bearer (Admin)", "description": "Updates one or more fields of an existing billing cycle. Also accepts `PATCH`.", "notes": "Controller returns boolean `true` on update rather than the updated object.", "path_params": [{"name": "cycle", "type": "integer", "required": true, "desc": "Cycle ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": false, "rules": "string|max:255", "desc": "Cycle name.", "example": "Monthly Updated"}, {"name": "num_days", "type": "integer", "required": false, "rules": "integer", "desc": "Number of days.", "example": 30}, {"name": "status", "type": "string", "required": false, "rules": "string|in:active,inactive,deleted", "desc": "Cycle status.", "example": "active"}, {"name": "description", "type": "string", "required": false, "rules": "string|max:255", "desc": "Cycle description.", "example": "Updated 30-day cycle"}], "body_example": {"name": "Monthly Updated", "num_days": 30, "status": "active", "description": "Updated 30-day cycle"}, "responses": [{"status": 200, "label": "OK", "desc": "Update succeeded (returns boolean true).", "body": true}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Cycle not found.", "body": {"message": "No query results for model [App\\Models\\Cycle] 999"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed.", "body": {"message": "The selected status is invalid.", "errors": {"status": ["The selected status is invalid."]}}}]}, {"id": "cycles-destroy", "name": "Delete Billing Cycle", "method": "DELETE", "path": "/cycles/{cycle}", "auth": "Bearer (Admin)", "description": "Soft-deletes a billing cycle by setting `deleted_at`.", "path_params": [{"name": "cycle", "type": "integer", "required": true, "desc": "Cycle ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 204, "label": "No Content", "desc": "Cycle soft-deleted successfully.", "body": null}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Cycle not found.", "body": {"message": "No query results for model [App\\Models\\Cycle] 999"}}]}]}, {"id": "services", "name": "Services", "description": "Admin endpoints for managing gym amenities/services (e.g., Pool, Sauna, Personal Training) that can be bundled into packages.", "endpoints": [{"id": "services-index", "name": "List Services", "method": "GET", "path": "/services", "auth": "Bearer (Admin)", "description": "Returns a paginated list of gym services with optional name and status filters.", "path_params": [], "query_params": [{"name": "filter[name]", "type": "string", "required": false, "desc": "Partial match filter on service name.", "example": "Pool"}, {"name": "filter[status]", "type": "string", "required": false, "desc": "Exact status filter (`active`, `inactive`, `deleted`).", "example": "active"}, {"name": "page", "type": "integer", "required": false, "desc": "Page number.", "example": "1"}, {"name": "per_page", "type": "integer", "required": false, "desc": "Items per page (default: 15).", "example": "15"}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Paginated services list.", "body": {"current_page": 1, "data": [{"id": 1, "name": "Swimming Pool", "status": "active", "description": "Olympic heated pool"}], "per_page": 15, "total": 1}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}]}, {"id": "services-store", "name": "Create Service", "method": "POST", "path": "/services", "auth": "Bearer (Admin)", "description": "Creates a new gym service.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": true, "rules": "required|string|max:255", "desc": "Service name.", "example": "Sauna"}, {"name": "status", "type": "string", "required": true, "rules": "required|string|in:active,inactive,deleted", "desc": "Service status.", "example": "active"}, {"name": "description", "type": "string", "required": true, "rules": "required|string|max:255", "desc": "Service description.", "example": "Dry sauna and steam room access"}], "body_example": {"name": "Sauna", "status": "active", "description": "Dry sauna and steam room access"}, "responses": [{"status": 200, "label": "OK", "desc": "Service created.", "body": {"id": 4, "name": "Sauna", "status": "active", "description": "Dry sauna and steam room access"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation error.", "body": {"message": "The name field is required.", "errors": {"name": ["The name field is required."]}}}]}, {"id": "services-show", "name": "Get Service", "method": "GET", "path": "/services/{service}", "auth": "Bearer (Admin)", "description": "Retrieves a single gym service by ID.", "path_params": [{"name": "service", "type": "integer", "required": true, "desc": "Service ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Service record.", "body": {"id": 1, "name": "Swimming Pool", "status": "active", "description": "Olympic heated pool"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Service not found.", "body": {"message": "No query results for model [App\\Models\\Service] 999"}}]}, {"id": "services-update", "name": "Update Service", "method": "PUT", "path": "/services/{service}", "auth": "Bearer (Admin)", "description": "Updates an existing gym service. Also accepts `PATCH`.", "notes": "Controller returns boolean `true` on success.", "path_params": [{"name": "service", "type": "integer", "required": true, "desc": "Service ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": false, "rules": "string|max:255", "desc": "Service name.", "example": "Heated Pool"}, {"name": "status", "type": "string", "required": false, "rules": "string|in:active,inactive,deleted", "desc": "Service status.", "example": "inactive"}, {"name": "description", "type": "string", "required": false, "rules": "string|max:255", "desc": "Service description.", "example": "Under maintenance"}], "body_example": {"name": "Heated Pool", "status": "inactive", "description": "Under maintenance"}, "responses": [{"status": 200, "label": "OK", "desc": "Update succeeded (returns boolean true).", "body": true}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Service not found.", "body": {"message": "No query results for model [App\\Models\\Service] 999"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation error.", "body": {"message": "The selected status is invalid.", "errors": {"status": ["The selected status is invalid."]}}}]}, {"id": "services-destroy", "name": "Delete Service", "method": "DELETE", "path": "/services/{service}", "auth": "Bearer (Admin)", "description": "Soft-deletes a gym service.", "path_params": [{"name": "service", "type": "integer", "required": true, "desc": "Service ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 204, "label": "No Content", "desc": "Service soft-deleted.", "body": null}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Service not found.", "body": {"message": "No query results for model [App\\Models\\Service] 999"}}]}]}, {"id": "branches", "name": "Branches", "description": "Gym branch facility endpoints. Note that listing branches (`GET /branches`) is open to all authenticated users (including members), while create/show/update/delete require Admin privileges.", "endpoints": [{"id": "branches-index", "name": "List Branches", "method": "GET", "path": "/branches", "auth": "Bearer (Authenticated)", "description": "Returns a paginated list of gym branches. Accessible to both regular members (for the Member PWA branch directory) and admins.", "path_params": [], "query_params": [{"name": "filter[name]", "type": "string", "required": false, "desc": "Partial match filter on branch name.", "example": "Downtown"}, {"name": "filter[status]", "type": "string", "required": false, "desc": "Exact status filter (`active`, `inactive`, `deleted`).", "example": "active"}, {"name": "page", "type": "integer", "required": false, "desc": "Page number.", "example": "1"}, {"name": "per_page", "type": "integer", "required": false, "desc": "Items per page (default: 15).", "example": "15"}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Any authenticated Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Paginated branches list.", "body": {"current_page": 1, "data": [{"id": 1, "name": "Downtown Fitness Hub", "status": "active", "description": "Corner 5th & Main"}], "per_page": 15, "total": 1}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}]}, {"id": "branches-store", "name": "Create Branch", "method": "POST", "path": "/branches", "auth": "Bearer (Admin)", "description": "Creates a new gym branch location.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": true, "rules": "required|string|max:255", "desc": "Branch name.", "example": "Uptown Express"}, {"name": "status", "type": "string", "required": true, "rules": "required|string|in:active,inactive,deleted", "desc": "Branch operational status.", "example": "active"}, {"name": "description", "type": "string", "required": true, "rules": "required|string|max:255", "desc": "Branch address/summary.", "example": "24/7 express club at 900 North Ave"}], "body_example": {"name": "Uptown Express", "status": "active", "description": "24/7 express club at 900 North Ave"}, "responses": [{"status": 200, "label": "OK", "desc": "Branch created.", "body": {"id": 2, "name": "Uptown Express", "status": "active", "description": "24/7 express club at 900 North Ave"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed.", "body": {"message": "The description field is required.", "errors": {"description": ["The description field is required."]}}}]}, {"id": "branches-show", "name": "Get Branch", "method": "GET", "path": "/branches/{branch}", "auth": "Bearer (Admin)", "description": "Retrieves a specific branch by ID.", "path_params": [{"name": "branch", "type": "integer", "required": true, "desc": "Branch ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Branch details.", "body": {"id": 1, "name": "Downtown Fitness Hub", "status": "active", "description": "Corner 5th & Main"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Branch not found.", "body": {"message": "No query results for model [App\\Models\\Branch] 999"}}]}, {"id": "branches-update", "name": "Update Branch", "method": "PUT", "path": "/branches/{branch}", "auth": "Bearer (Admin)", "description": "Updates an existing branch. Also accepts `PATCH`.", "notes": "Controller returns boolean `true` on success.", "path_params": [{"name": "branch", "type": "integer", "required": true, "desc": "Branch ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": false, "rules": "string|max:255", "desc": "Branch name.", "example": "Downtown Flagship"}, {"name": "status", "type": "string", "required": false, "rules": "string|in:active,inactive,deleted", "desc": "Branch status.", "example": "active"}, {"name": "description", "type": "string", "required": false, "rules": "string|max:255", "desc": "Branch description.", "example": "Renovated main club"}], "body_example": {"name": "Downtown Flagship", "status": "active", "description": "Renovated main club"}, "responses": [{"status": 200, "label": "OK", "desc": "Update succeeded (returns boolean true).", "body": true}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Branch not found.", "body": {"message": "No query results for model [App\\Models\\Branch] 999"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed.", "body": {"message": "The selected status is invalid.", "errors": {"status": ["The selected status is invalid."]}}}]}, {"id": "branches-destroy", "name": "Delete Branch", "method": "DELETE", "path": "/branches/{branch}", "auth": "Bearer (Admin)", "description": "Soft-deletes a branch.", "path_params": [{"name": "branch", "type": "integer", "required": true, "desc": "Branch ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 204, "label": "No Content", "desc": "Branch soft-deleted.", "body": null}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Branch not found.", "body": {"message": "No query results for model [App\\Models\\Branch] 999"}}]}]}, {"id": "packages", "name": "Membership Packages", "description": "Admin endpoints for managing commercial membership packages that bundle a billing cycle, pricing amount, and multiple gym services.", "endpoints": [{"id": "packages-index", "name": "List Packages", "method": "GET", "path": "/packages", "auth": "Bearer (Admin)", "description": "Returns a paginated list of membership packages with eager-loaded `cycle` and `services`.", "path_params": [], "query_params": [{"name": "filter[name]", "type": "string", "required": false, "desc": "Partial match on package name.", "example": "Gold"}, {"name": "filter[status]", "type": "string", "required": false, "desc": "Exact status filter (`active`, `inactive`, `deleted`).", "example": "active"}, {"name": "page", "type": "integer", "required": false, "desc": "Page number.", "example": "1"}, {"name": "per_page", "type": "integer", "required": false, "desc": "Items per page (default: 15).", "example": "15"}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Paginated packages list with cycle and services.", "body": {"current_page": 1, "data": [{"id": 1, "cycle_id": 1, "amount": 49.99, "name": "Gold Monthly", "status": "active", "cycle": {"id": 1, "name": "Monthly", "num_days": 30}, "services": [{"id": 1, "name": "Gym Floor"}]}], "per_page": 15, "total": 1}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}]}, {"id": "packages-store", "name": "Create Package", "method": "POST", "path": "/packages", "auth": "Bearer (Admin)", "description": "Creates a membership package and attaches the specified service IDs via the `package_service` pivot table.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": true, "rules": "required|string|max:255", "desc": "Package name.", "example": "Gold Monthly"}, {"name": "cycle_id", "type": "integer", "required": true, "rules": "required|integer|exists:cycles,id", "desc": "ID of an existing billing cycle.", "example": 1}, {"name": "amount", "type": "number", "required": true, "rules": "required|numeric", "desc": "Package price.", "example": 49.99}, {"name": "status", "type": "string", "required": true, "rules": "required|string|in:active,inactive,deleted", "desc": "Package status.", "example": "active"}, {"name": "services", "type": "array<integer>", "required": false, "rules": "services.*: required|integer|exists:services,id", "desc": "Array of service IDs to attach.", "example": [1, 2]}], "body_example": {"name": "Gold Monthly", "cycle_id": 1, "amount": 49.99, "status": "active", "services": [1, 2]}, "responses": [{"status": 200, "label": "OK", "desc": "Package created with attached services.", "body": {"id": 2, "name": "Gold Monthly", "amount": 49.99, "status": "active", "cycle_id": 1, "services": [{"id": 1, "name": "Gym Floor"}, {"id": 2, "name": "Sauna"}]}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed (invalid cycle_id, service id, or missing fields).", "body": {"message": "The cycle id field is required.", "errors": {"cycle_id": ["The cycle id field is required."]}}}]}, {"id": "packages-show", "name": "Get Package", "method": "GET", "path": "/packages/{package}", "auth": "Bearer (Admin)", "description": "Retrieves a single package with its eager-loaded `services` and `cycle`.", "path_params": [{"name": "package", "type": "integer", "required": true, "desc": "Package ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Package details with cycle and services.", "body": {"id": 1, "cycle_id": 1, "amount": 49.99, "name": "Gold Monthly", "status": "active", "services": [{"id": 1, "name": "Gym Floor"}], "cycle": {"id": 1, "name": "Monthly", "num_days": 30}}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Package not found.", "body": {"message": "No query results for model [App\\Models\\Package] 999"}}]}, {"id": "packages-update", "name": "Update Package", "method": "PUT", "path": "/packages/{package}", "auth": "Bearer (Admin)", "description": "Updates package attributes and optionally syncs attached services (`services()->sync(...)`). Also accepts `PATCH`.", "notes": "Controller returns boolean `true` on update rather than the updated model.", "path_params": [{"name": "package", "type": "integer", "required": true, "desc": "Package ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": false, "rules": "string|max:255", "desc": "Package name.", "example": "Platinum Monthly"}, {"name": "cycle_id", "type": "integer", "required": false, "rules": "integer|exists:cycles,id", "desc": "Billing cycle ID.", "example": 1}, {"name": "amount", "type": "number", "required": false, "rules": "numeric", "desc": "Package price.", "example": 59.99}, {"name": "status", "type": "string", "required": false, "rules": "string|in:active,inactive,deleted", "desc": "Package status.", "example": "active"}, {"name": "services", "type": "array<integer>", "required": false, "rules": "services.*: required|integer|exists:services,id", "desc": "Replaces attached services when provided.", "example": [1]}], "body_example": {"name": "Platinum Monthly", "cycle_id": 1, "amount": 59.99, "status": "active", "services": [1]}, "responses": [{"status": 200, "label": "OK", "desc": "Update succeeded (returns boolean true).", "body": true}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Package not found.", "body": {"message": "No query results for model [App\\Models\\Package] 999"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed.", "body": {"message": "The name must be a string.", "errors": {"name": ["The name must be a string."]}}}]}, {"id": "packages-destroy", "name": "Delete Package", "method": "DELETE", "path": "/packages/{package}", "auth": "Bearer (Admin)", "description": "Soft-deletes a membership package.", "path_params": [{"name": "package", "type": "integer", "required": true, "desc": "Package ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 204, "label": "No Content", "desc": "Package soft-deleted.", "body": null}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Package not found.", "body": {"message": "No query results for model [App\\Models\\Package] 999"}}]}]}, {"id": "subscriptions", "name": "Subscriptions", "description": "Admin endpoints for issuing, inspecting, updating status/expiry, and cancelling/deleting member subscriptions.", "endpoints": [{"id": "subscriptions-index", "name": "List Subscriptions", "method": "GET", "path": "/subscriptions", "auth": "Bearer (Admin)", "description": "Lists subscriptions with `user`, `package`, `package.cycle`, and `package.services` eager-loaded. Note: passing `?user_id=...` directly returns an unpaginated array; otherwise returns a paginated response supporting Spatie `filter[...]` parameters.", "path_params": [], "query_params": [{"name": "user_id", "type": "integer", "required": false, "desc": "Direct filter returning an unpaginated JSON array of all subscriptions for that user.", "example": "2"}, {"name": "filter[package_id]", "type": "integer", "required": false, "desc": "Exact package ID filter (paginated mode).", "example": "1"}, {"name": "filter[user_id]", "type": "integer", "required": false, "desc": "Exact user ID filter (paginated mode).", "example": "2"}, {"name": "filter[status]", "type": "string", "required": false, "desc": "Exact status filter (`active`, `inactive`, `expired`, `suspended`, `cancelled`).", "example": "active"}, {"name": "page", "type": "integer", "required": false, "desc": "Page number (paginated mode).", "example": "1"}, {"name": "per_page", "type": "integer", "required": false, "desc": "Items per page (default: 15).", "example": "15"}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK (Paginated)", "desc": "Paginated subscriptions list (when `user_id` query param is omitted).", "body": {"current_page": 1, "data": [{"id": 1, "user_id": 2, "package_id": 1, "interval": 1, "status": "active", "expires_at": "2027-01-04 10:00:00", "user": {"id": 2, "name": "Jane Doe"}, "package": {"id": 1, "name": "Gold Monthly", "cycle": {"id": 1, "num_days": 30}, "services": []}}], "per_page": 15, "total": 1}}, {"status": 200, "label": "OK (Direct user_id array)", "desc": "Unpaginated JSON array when `?user_id=2` is passed.", "body": [{"id": 1, "user_id": 2, "package_id": 1, "interval": 1, "status": "active", "expires_at": "2027-01-04 10:00:00"}]}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}]}, {"id": "subscriptions-store", "name": "Create Subscription", "method": "POST", "path": "/subscriptions", "auth": "Bearer (Admin)", "description": "Issues a new subscription for a member and automatically computes `expires_at = now() + (package.cycle.num_days * interval)`.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "package_id", "type": "integer", "required": true, "rules": "required|exists:packages,id", "desc": "Package ID.", "example": 1}, {"name": "user_id", "type": "integer", "required": true, "rules": "required|exists:users,id", "desc": "Member user ID.", "example": 2}, {"name": "interval", "type": "number", "required": true, "rules": "required|numeric|min:1", "desc": "Cycle multiplier (>= 1).", "example": 1}, {"name": "status", "type": "string", "required": false, "rules": "in:active,inactive,expired,suspended", "desc": "Optional initial status (DB default: active).", "example": "active"}], "body_example": {"package_id": 1, "user_id": 2, "interval": 1, "status": "active"}, "responses": [{"status": 200, "label": "OK", "desc": "Subscription created.", "body": {"package_id": 1, "user_id": 2, "interval": 1, "expires_at": "2027-01-04T08:20:00.000000Z", "id": 3, "created_at": "2026-12-05T08:20:00.000000Z"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed.", "body": {"message": "The interval must be at least 1.", "errors": {"interval": ["The interval must be at least 1."]}}}]}, {"id": "subscriptions-show", "name": "Get Subscription", "method": "GET", "path": "/subscriptions/{subscription}", "auth": "Bearer (Admin)", "description": "Retrieves a single subscription with eager-loaded `user` and `package`.", "path_params": [{"name": "subscription", "type": "integer", "required": true, "desc": "Subscription ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Subscription details.", "body": {"id": 1, "user_id": 2, "package_id": 1, "interval": 1, "status": "active", "expires_at": "2027-01-04 08:20:00", "user": {"id": 2, "name": "Jane Doe"}, "package": {"id": 1, "name": "Gold Monthly"}}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Subscription not found.", "body": {"message": "No query results for model [App\\Models\\Subscription] 999"}}]}, {"id": "subscriptions-update", "name": "Update Subscription", "method": "PUT", "path": "/subscriptions/{subscription}", "auth": "Bearer (Admin)", "description": "Updates a subscription's status (automatically sets `suspended_at` to now when `status` is `suspended`), expiration date, package (recalculating `expires_at`), or user. Also accepts `PATCH`.", "path_params": [{"name": "subscription", "type": "integer", "required": true, "desc": "Subscription ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "status", "type": "string", "required": false, "rules": "in:active,inactive,expired,suspended,cancelled", "desc": "Updated subscription status.", "example": "suspended"}, {"name": "expires_at", "type": "string", "required": false, "rules": "optional", "desc": "Custom expiration timestamp override.", "example": "2027-06-01 00:00:00"}, {"name": "package_id", "type": "integer", "required": false, "rules": "optional", "desc": "If changed, recalculates expires_at using the new package's cycle.", "example": 2}, {"name": "interval", "type": "number", "required": false, "rules": "optional", "desc": "Multiplier used if package_id changes.", "example": 1}, {"name": "user_id", "type": "integer", "required": false, "rules": "optional", "desc": "Reassigns subscription owner.", "example": 2}], "body_example": {"status": "suspended"}, "responses": [{"status": 200, "label": "OK", "desc": "Returns updated subscription model.", "body": {"id": 1, "user_id": 2, "package_id": 1, "interval": 1, "status": "suspended", "suspended_at": "2026-12-05T08:25:00.000000Z", "expires_at": "2027-01-04 08:20:00"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Subscription not found.", "body": {"message": "No query results for model [App\\Models\\Subscription] 999"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Invalid status value.", "body": {"message": "The selected status is invalid.", "errors": {"status": ["The selected status is invalid."]}}}]}, {"id": "subscriptions-destroy", "name": "Delete Subscription", "method": "DELETE", "path": "/subscriptions/{subscription}", "auth": "Bearer (Admin)", "description": "Soft-deletes a subscription record.", "path_params": [{"name": "subscription", "type": "integer", "required": true, "desc": "Subscription ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 204, "label": "No Content", "desc": "Subscription soft-deleted.", "body": null}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Subscription not found.", "body": {"message": "No query results for model [App\\Models\\Subscription] 999"}}]}]}, {"id": "users", "name": "Users & Members", "description": "Admin endpoints for managing users/members, profiles, passwords, branch assignments, and avatar uploads.", "endpoints": [{"id": "users-index", "name": "List Users / Members", "method": "GET", "path": "/users", "auth": "Bearer (Admin)", "description": "Returns a paginated list of users with optional partial name and email filtering.", "path_params": [], "query_params": [{"name": "filter[name]", "type": "string", "required": false, "desc": "Partial match on user name.", "example": "Jane"}, {"name": "filter[email]", "type": "string", "required": false, "desc": "Partial match on user email.", "example": "example.com"}, {"name": "page", "type": "integer", "required": false, "desc": "Page number.", "example": "1"}, {"name": "per_page", "type": "integer", "required": false, "desc": "Items per page (default: 15).", "example": "15"}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Paginated users list.", "body": {"current_page": 1, "data": [{"id": 2, "name": "Jane Doe", "email": "jane.doe@example.com", "is_admin": false, "status": "active", "account_number": "000000000002", "initial": "JD"}], "per_page": 15, "total": 25}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}]}, {"id": "users-store", "name": "Create User / Member", "method": "POST", "path": "/users", "auth": "Bearer (Admin)", "description": "Creates a new member account (`is_admin = false`), auto-generates `account_number`, and creates a blank `Profile` record.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": true, "rules": "required|string", "desc": "Member full name.", "example": "Robert Smith"}, {"name": "email", "type": "string", "required": true, "rules": "required|email|unique:users,email", "desc": "Unique member email.", "example": "robert.smith@example.com"}, {"name": "password", "type": "string", "required": true, "rules": "required|string|min:5|max:20", "desc": "Initial password (5-20 chars).", "example": "welcome123"}, {"name": "password_confirmation", "type": "string", "required": true, "rules": "required|string|min:5|max:20|same:password", "desc": "Must match password.", "example": "welcome123"}], "body_example": {"name": "Robert Smith", "email": "robert.smith@example.com", "password": "welcome123", "password_confirmation": "welcome123"}, "responses": [{"status": 201, "label": "Created", "desc": "Member created successfully.", "body": {"success": true}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed.", "body": {"message": "The email has already been taken.", "errors": {"email": ["The email has already been taken."]}}}]}, {"id": "users-show", "name": "Get User / Member Details", "method": "GET", "path": "/users/{user}", "auth": "Bearer (Admin)", "description": "Retrieves a user by ID with eager-loaded `profile` and `branches`.", "path_params": [{"name": "user", "type": "integer", "required": true, "desc": "User ID.", "example": "2"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "User with profile and branches.", "body": {"id": 2, "name": "Jane Doe", "email": "jane.doe@example.com", "is_admin": false, "status": "active", "account_number": "000000000002", "initial": "JD", "profile": {"id": 2, "user_id": 2, "contact_number": "555-0199", "address": "100 Fitness Way", "city": "Denver", "state": "CO", "country": "US", "postcode": "80201", "newsletter": 1}, "branches": []}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "User not found.", "body": {"message": "No query results for model [App\\Models\\User] 999"}}]}, {"id": "users-update", "name": "Update User / Member", "method": "PUT", "path": "/users/{user}", "auth": "Bearer (Admin)", "description": "Updates a user's name, email, password, and/or linked `profile` fields (`contact_number`, `address`, `city`, `state`, `country`, `postcode`, `newsletter`). Also accepts `PATCH`.", "notes": "Returns 400 `email must be unique` if updating to an email used by another user. Note: `status` is not persisted by `UserController@update` in the current implementation.", "path_params": [{"name": "user", "type": "integer", "required": true, "desc": "User ID.", "example": "2"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "name", "type": "string", "required": false, "rules": "string", "desc": "User's name.", "example": "Jane Doe"}, {"name": "email", "type": "string", "required": false, "rules": "email", "desc": "Unique email address.", "example": "jane.doe@example.com"}, {"name": "password", "type": "string", "required": false, "rules": "string|min:5|max:20", "desc": "New password.", "example": "newpass123"}, {"name": "password_confirmation", "type": "string", "required": false, "rules": "string|min:5|max:20|same:password", "desc": "Must match password.", "example": "newpass123"}, {"name": "contact_number", "type": "string", "required": false, "rules": "optional", "desc": "Profile phone number.", "example": "+1 555 0199"}, {"name": "address", "type": "string", "required": false, "rules": "optional", "desc": "Profile street address.", "example": "100 Fitness Way"}, {"name": "city", "type": "string", "required": false, "rules": "optional", "desc": "Profile city.", "example": "Denver"}, {"name": "state", "type": "string", "required": false, "rules": "optional", "desc": "Profile state.", "example": "CO"}, {"name": "country", "type": "string", "required": false, "rules": "optional", "desc": "Profile country code.", "example": "US"}, {"name": "postcode", "type": "string", "required": false, "rules": "optional", "desc": "Profile postal code.", "example": "80201"}, {"name": "newsletter", "type": "boolean", "required": false, "rules": "optional", "desc": "Newsletter opt-in flag.", "example": true}], "body_example": {"name": "Jane Doe", "contact_number": "+1 555 0199", "address": "100 Fitness Way", "city": "Denver", "state": "CO", "country": "US", "postcode": "80201", "newsletter": true}, "responses": [{"status": 200, "label": "OK", "desc": "Returns refreshed user model.", "body": {"id": 2, "name": "Jane Doe", "email": "jane.doe@example.com", "is_admin": false, "status": "active", "account_number": "000000000002", "initial": "JD"}}, {"status": 400, "label": "Bad Request", "desc": "Email already belongs to another user.", "body": {"message": "email must be unique"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "User not found.", "body": {"message": "No query results for model [App\\Models\\User] 999"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed.", "body": {"message": "The name must be a string.", "errors": {"name": ["The name must be a string."]}}}]}, {"id": "users-destroy", "name": "Delete User / Member", "method": "DELETE", "path": "/users/{user}", "auth": "Bearer (Admin)", "description": "Soft-deletes a non-admin user account. Rejects deletion of any account where `is_admin` is `true`.", "path_params": [{"name": "user", "type": "integer", "required": true, "desc": "User ID.", "example": "2"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 204, "label": "No Content", "desc": "User soft-deleted.", "body": null}, {"status": 401, "label": "Unauthorized / Self-Protection", "desc": "Unauthenticated OR target user has is_admin=true.", "body": {"message": "you are not allowed to do this to yourself"}}, {"status": 403, "label": "Forbidden", "desc": "Caller is not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "User not found.", "body": {"message": "No query results for model [App\\Models\\User] 999"}}]}, {"id": "users-branches-index", "name": "List User's Assigned Branches", "method": "GET", "path": "/users/{user}/branches", "auth": "Bearer (Admin)", "description": "Returns an array of all branches currently assigned to the specified user via `user_branch`.", "path_params": [{"name": "user", "type": "integer", "required": true, "desc": "User ID.", "example": "2"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Array of Branch objects.", "body": [{"id": 1, "name": "Downtown Fitness Hub", "status": "active", "description": "Corner 5th & Main"}]}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "User not found.", "body": {"message": "No query results for model [App\\Models\\User] 999"}}]}, {"id": "users-branches-store", "name": "Sync User Branches", "method": "POST", "path": "/users/{user}/branches", "auth": "Bearer (Admin)", "description": "Synchronizes the list of authorized gym branches for the given user (`$user->branches()->sync(...)`).", "path_params": [{"name": "user", "type": "integer", "required": true, "desc": "User ID.", "example": "2"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "branches", "type": "array<integer>", "required": true, "rules": "required|array; branches.*: exists:branches,id", "desc": "Array of branch IDs to assign.", "example": [1, 2]}], "body_example": {"branches": [1, 2]}, "responses": [{"status": 201, "label": "Created", "desc": "Branches synchronized.", "body": {"success": true}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "User not found.", "body": {"message": "No query results for model [App\\Models\\User] 999"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Missing branches array or invalid branch ID.", "body": {"message": "The selected branches.0 is invalid.", "errors": {"branches.0": ["The selected branches.0 is invalid."]}}}]}, {"id": "users-avatar-store", "name": "Upload User Avatar", "method": "POST", "path": "/users/{user}/avatar", "auth": "Bearer (Admin)", "description": "Uploads a user profile avatar image via `multipart/form-data`, resizes it with GD (100px max dimension preserving aspect ratio), stores it under `public/`, and updates `users.avatar`.", "notes": "Requires PHP `gd` extension enabled on the server. Note that this route currently sits inside the `admin` middleware group, even though the Member PWA profile page attempts to call it.", "path_params": [{"name": "user", "type": "integer", "required": true, "desc": "User ID.", "example": "2"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "multipart/form-data", "required": true, "desc": "Multipart file upload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "formdata", "body_params": [{"name": "avatar", "type": "file", "required": true, "rules": "required|file|mimes:jpeg,png,jpg|max:10000", "desc": "Image file (JPEG/PNG/JPG, max 10,000 KB).", "example": "@/path/to/avatar.png"}], "body_example": {"avatar": "@/path/to/avatar.png"}, "responses": [{"status": 200, "label": "OK", "desc": "Avatar uploaded and resized.", "body": {"message": "successfully uploaded", "path": "/storage/xyz123.png"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "User not found.", "body": {"message": "No query results for model [App\\Models\\User] 999"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Invalid MIME type or file exceeds 10MB.", "body": {"message": "The avatar must be a file of type: jpeg, png, jpg.", "errors": {"avatar": ["The avatar must be a file of type: jpeg, png, jpg."]}}}]}]}, {"id": "activities", "name": "Activities & Audit Log", "description": "Admin endpoints for recording and reviewing system activities and front-desk attendance audit logs, ordered newest first.", "endpoints": [{"id": "activities-index", "name": "List Activities", "method": "GET", "path": "/activities", "auth": "Bearer (Admin)", "description": "Returns paginated activity logs ordered by `created_at DESC`. Supports filtering by `entity_id`, `type`, and `entity` scope (`user` joins and eager-loads `user`).", "path_params": [], "query_params": [{"name": "filter[entity_id]", "type": "integer", "required": false, "desc": "Exact entity ID filter.", "example": "2"}, {"name": "filter[type]", "type": "string", "required": false, "desc": "Exact type filter (`attendance`, `system`).", "example": "attendance"}, {"name": "filter[entity]", "type": "string", "required": false, "desc": "Scope filter; passing `user` left-joins `users` and eager-loads `user`.", "example": "user"}, {"name": "page", "type": "integer", "required": false, "desc": "Page number.", "example": "1"}, {"name": "per_page", "type": "integer", "required": false, "desc": "Items per page (default: 15).", "example": "15"}], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Paginated activity logs.", "body": {"current_page": 1, "data": [{"id": 10, "entity_id": 2, "type": "attendance", "description": "User 2 : Jane Doe has logged in", "created_at": "2026-12-05T08:30:00.000000Z"}], "per_page": 15, "total": 1}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}]}, {"id": "activities-store", "name": "Create Activity", "method": "POST", "path": "/activities", "auth": "Bearer (Admin)", "description": "Records a new activity entry (used by the Admin Dashboard front-desk kiosk to log member check-in/check-out).", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "entity_id", "type": "integer", "required": true, "rules": "required|numeric", "desc": "Related entity ID (e.g. member user ID).", "example": 2}, {"name": "type", "type": "string", "required": true, "rules": "required|string", "desc": "Activity category (`attendance`, `system`).", "example": "attendance"}, {"name": "description", "type": "string", "required": false, "rules": "string|nullable", "desc": "Human-readable log description.", "example": "User 2 : Jane Doe has logged in"}], "body_example": {"entity_id": 2, "type": "attendance", "description": "User 2 : Jane Doe has logged in"}, "responses": [{"status": 200, "label": "OK", "desc": "Activity created.", "body": {"entity_id": 2, "type": "attendance", "description": "User 2 : Jane Doe has logged in", "id": 11, "created_at": "2026-12-05T08:35:00.000000Z"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed.", "body": {"message": "The entity id field is required.", "errors": {"entity_id": ["The entity id field is required."]}}}]}, {"id": "activities-show", "name": "Get Activity", "method": "GET", "path": "/activities/{activity}", "auth": "Bearer (Admin)", "description": "Retrieves a single activity log entry by ID.", "path_params": [{"name": "activity", "type": "integer", "required": true, "desc": "Activity ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Activity record.", "body": {"id": 1, "entity_id": 2, "type": "attendance", "description": "User 2 : Jane Doe has logged in"}}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Activity not found.", "body": {"message": "No query results for model [App\\Models\\Activity] 999"}}]}, {"id": "activities-update", "name": "Update Activity", "method": "PUT", "path": "/activities/{activity}", "auth": "Bearer (Admin)", "description": "Updates an existing activity log record. Also accepts `PATCH`.", "notes": "Controller returns boolean `true` on success.", "path_params": [{"name": "activity", "type": "integer", "required": true, "desc": "Activity ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Content-Type", "value": "application/json", "required": true, "desc": "JSON payload."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "json", "body_params": [{"name": "entity_id", "type": "integer", "required": false, "rules": "numeric", "desc": "Entity ID.", "example": 2}, {"name": "type", "type": "string", "required": false, "rules": "string", "desc": "Activity type.", "example": "attendance"}, {"name": "description", "type": "string", "required": false, "rules": "string|nullable", "desc": "Updated description.", "example": "Corrected check-in note"}], "body_example": {"description": "Corrected check-in note"}, "responses": [{"status": 200, "label": "OK", "desc": "Update succeeded (returns boolean true).", "body": true}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Activity not found.", "body": {"message": "No query results for model [App\\Models\\Activity] 999"}}, {"status": 422, "label": "Unprocessable Entity", "desc": "Validation failed.", "body": {"message": "The entity id must be a number.", "errors": {"entity_id": ["The entity id must be a number."]}}}]}, {"id": "activities-destroy", "name": "Delete Activity", "method": "DELETE", "path": "/activities/{activity}", "auth": "Bearer (Admin)", "description": "Deletes an activity record. (Note: `Activity` model does not use `SoftDeletes`, so `delete()` performs a hard delete even though the table has a `deleted_at` column.)", "path_params": [{"name": "activity", "type": "integer", "required": true, "desc": "Activity ID.", "example": "1"}], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 204, "label": "No Content", "desc": "Activity deleted.", "body": null}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}, {"status": 404, "label": "Not Found", "desc": "Activity not found.", "body": {"message": "No query results for model [App\\Models\\Activity] 999"}}]}]}, {"id": "stats", "name": "Dashboard Statistics", "description": "Admin endpoints returning cached (15-second TTL) integer counts for dashboard KPI cards.", "endpoints": [{"id": "stats-subscriptions", "name": "Active Subscriptions Count", "method": "GET", "path": "/stats/subscriptions", "auth": "Bearer (Admin)", "description": "Returns the total count of subscriptions where `status = 'active'` (cached for 15 seconds).", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Bare integer count.", "body": 12}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}]}, {"id": "stats-services", "name": "Active Services Count", "method": "GET", "path": "/stats/services", "auth": "Bearer (Admin)", "description": "Returns the total count of services where `status = 'active'` (cached for 15 seconds).", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Bare integer count.", "body": 6}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}]}, {"id": "stats-members", "name": "Total Members Count", "method": "GET", "path": "/stats/members", "auth": "Bearer (Admin)", "description": "Returns the total count of non-admin users (`is_admin = false`), cached for 15 seconds.", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Bare integer count.", "body": 24}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}]}, {"id": "stats-packages", "name": "Active Packages Count", "method": "GET", "path": "/stats/packages", "auth": "Bearer (Admin)", "description": "Returns the total count of packages where `status = 'active'` (cached for 15 seconds).", "path_params": [], "query_params": [], "headers": [{"name": "Accept", "value": "application/json", "required": true, "desc": "JSON response expected."}, {"name": "Authorization", "value": "Bearer {{token}}", "required": true, "desc": "Admin Bearer token."}], "body_type": "none", "body_params": [], "body_example": null, "responses": [{"status": 200, "label": "OK", "desc": "Bare integer count.", "body": 4}, {"status": 401, "label": "Unauthorized", "desc": "Unauthenticated.", "body": {"message": "unauthenticated"}}, {"status": 403, "label": "Forbidden", "desc": "Not an admin.", "body": {"message": "You are not allowed to access resource."}}]}]}];
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function authClass(auth) {
+  if (auth.startsWith('Public')) return 'auth-public';
+  if (auth.includes('Admin')) return 'auth-admin';
+  return 'auth-member';
+}
+
+function statusClass(code) {
+  if (code >= 200 && code < 300) return 's-2xx';
+  if (code >= 400 && code < 422) return 's-4xx';
+  return 's-err';
+}
+
+function buildCurl(ep) {
+  const base = document.getElementById('baseUrlInput').value.replace(/\/+$/, '');
+  const token = document.getElementById('tokenInput').value.trim() || 'YOUR_ACCESS_TOKEN';
+  let path = ep.path;
+  ep.path_params.forEach(p => {
+    path = path.replace('{' + p.name + '}', p.example);
+  });
+  const reqQuery = ep.query_params.filter(q => q.required);
+  let url = base + path;
+  if (reqQuery.length) {
+    url += '?' + reqQuery.map(q => encodeURIComponent(q.name) + '=' + encodeURIComponent(q.example)).join('&');
+  }
+
+  const lines = [`curl -X ${ep.method} "${url}"`];
+  lines.push(`  -H "Accept: application/json"`);
+  if (!ep.auth.startsWith('Public')) {
+    lines.push(`  -H "Authorization: Bearer ${token}"`);
+  }
+  if (ep.body_type === 'json' && ep.body_example !== null) {
+    lines.push(`  -H "Content-Type: application/json"`);
+    lines.push(`  -d '${JSON.stringify(ep.body_example, null, 2)}'`);
+  } else if (ep.body_type === 'formdata') {
+    lines.push(`  -F "avatar=@/path/to/avatar.png"`);
+  }
+  return lines.join(' \\\n');
+}
+
+function renderSidebar(filterText = '') {
+  const q = filterText.trim().toLowerCase();
+  const nav = document.getElementById('sidebarNav');
+  let out = '';
+  API_GROUPS.forEach(grp => {
+    const matched = grp.endpoints.filter(ep =>
+      !q ||
+      ep.name.toLowerCase().includes(q) ||
+      ep.path.toLowerCase().includes(q) ||
+      ep.method.toLowerCase().includes(q) ||
+      grp.name.toLowerCase().includes(q)
+    );
+    if (!matched.length) return;
+    out += `<div class="nav-group"><div class="nav-group-title">${esc(grp.name)}</div>`;
+    matched.forEach(ep => {
+      out += `<a class="nav-item" href="#${ep.id}">
+        <span class="badge-sm m-${ep.method}">${ep.method}</span>
+        <span>${esc(ep.name)}</span>
+      </a>`;
+    });
+    out += `</div>`;
+  });
+  nav.innerHTML = out || '<div style="color:var(--muted);font-size:0.85rem;padding:8px;">No matching endpoints.</div>';
+}
+
+function renderTable(title, rows, cols) {
+  if (!rows || !rows.length) return '';
+  let head = cols.map(c => `<th>${c.label}</th>`).join('');
+  let body = rows.map(r => `<tr>${cols.map(c => `<td>${c.render(r)}</td>`).join('')}</tr>`).join('');
+  return `<h4>${title}</h4><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function renderDocs() {
+  const container = document.getElementById('docsContainer');
+  const base = document.getElementById('baseUrlInput').value.replace(/\/+$/, '');
+  const protocol = base.startsWith('https') ? 'HTTPS' : 'HTTP';
+
+  let html = '';
+  API_GROUPS.forEach(grp => {
+    html += `<section id="group-${grp.id}">
+      <div class="section-header">
+        <h2>${esc(grp.name)}</h2>
+        <p>${esc(grp.description)}</p>
+      </div>`;
+
+    grp.endpoints.forEach(ep => {
+      const pathTable = renderTable('Path Parameters', ep.path_params, [
+        { label: 'Parameter', render: r => `<code>${esc(r.name)}</code>` },
+        { label: 'Type', render: r => esc(r.type) },
+        { label: 'Required', render: r => r.required ? '<span class="req-yes">Required</span>' : '<span class="req-no">Optional</span>' },
+        { label: 'Description', render: r => esc(r.desc) },
+        { label: 'Example', render: r => `<code>${esc(r.example)}</code>` }
+      ]);
+
+      const queryTable = renderTable('Query Parameters', ep.query_params, [
+        { label: 'Parameter', render: r => `<code>${esc(r.name)}</code>` },
+        { label: 'Type', render: r => esc(r.type) },
+        { label: 'Required', render: r => r.required ? '<span class="req-yes">Required</span>' : '<span class="req-no">Optional</span>' },
+        { label: 'Description', render: r => esc(r.desc) },
+        { label: 'Example', render: r => `<code>${esc(r.example)}</code>` }
+      ]);
+
+      const headersTable = renderTable('Headers', ep.headers, [
+        { label: 'Header', render: r => `<code>${esc(r.name)}</code>` },
+        { label: 'Value', render: r => `<code>${esc(r.value)}</code>` },
+        { label: 'Required', render: r => r.required ? '<span class="req-yes">Required</span>' : '<span class="req-no">Optional</span>' },
+        { label: 'Description', render: r => esc(r.desc) }
+      ]);
+
+      const bodyTable = renderTable('Request Body Parameters', ep.body_params, [
+        { label: 'Field', render: r => `<code>${esc(r.name)}</code>` },
+        { label: 'Type', render: r => esc(r.type) },
+        { label: 'Required', render: r => r.required ? '<span class="req-yes">Required</span>' : '<span class="req-no">Optional</span>' },
+        { label: 'Validation Rules', render: r => `<code>${esc(r.rules)}</code>` },
+        { label: 'Description', render: r => esc(r.desc) },
+        { label: 'Example', render: r => `<code>${esc(typeof r.example === 'object' ? JSON.stringify(r.example) : r.example)}</code>` }
+      ]);
+
+      const bodyExampleBlock = (ep.body_type === 'json' && ep.body_example !== null)
+        ? `<h4>Example JSON Body</h4><div class="code-wrap"><div class="code-toolbar"><span>application/json</span></div><pre>${esc(JSON.stringify(ep.body_example, null, 2))}</pre></div>`
+        : '';
+
+      const respTabs = ep.responses.map((resp, idx) =>
+        `<button class="resp-tab ${idx === 0 ? 'active' : ''} ${statusClass(resp.status)}" onclick="switchResp('${ep.id}', ${idx}, this)">${resp.status} ${esc(resp.label)}</button>`
+      ).join('');
+
+      const respPanels = ep.responses.map((resp, idx) => {
+        const bodyStr = resp.body === null ? '// 204 No Content (empty response body)' : JSON.stringify(resp.body, null, 2);
+        return `<div class="resp-panel ${idx === 0 ? 'active' : ''}" id="resp-${ep.id}-${idx}">
+          <div style="font-size:0.84rem;color:var(--muted);margin-bottom:6px;">${esc(resp.desc)}</div>
+          <div class="code-wrap"><pre>${esc(bodyStr)}</pre></div>
+        </div>`;
+      }).join('');
+
+      html += `<article class="endpoint-card" id="${ep.id}">
+        <div class="ep-head">
+          <div class="ep-title-row">
+            <span class="method-badge m-${ep.method}">${ep.method}</span>
+            <span class="ep-path">${esc(ep.path)}</span>
+            <span class="ep-name">— ${esc(ep.name)}</span>
+          </div>
+          <span class="auth-pill ${authClass(ep.auth)}">${esc(ep.auth)}</span>
+        </div>
+        <div class="ep-body">
+          <p class="ep-desc">${esc(ep.description)}</p>
+          <div class="meta-line">
+            <span><strong>Protocol:</strong> <code>${protocol}</code></span>
+            <span><strong>Base URL:</strong> <code class="dyn-base">${esc(base)}</code></span>
+            <span><strong>Path:</strong> <code>${esc(ep.path)}</code></span>
+            <span><strong>Method:</strong> <code>${ep.method}${ep.method === 'PUT' ? ' / PATCH' : ''}</code></span>
+          </div>
+          ${ep.notes ? `<div class="note-box"><strong>Implementation Note:</strong> ${esc(ep.notes)}</div>` : ''}
+          ${pathTable}
+          ${queryTable}
+          ${headersTable}
+          ${bodyTable}
+          ${bodyExampleBlock}
+          <h4>cURL Request</h4>
+          <div class="code-wrap">
+            <div class="code-toolbar">
+              <span>Shell / cURL</span>
+              <button class="copy-btn" onclick="copyCurl('${ep.id}', this)">Copy cURL</button>
+            </div>
+            <pre class="curl-pre" data-ep-id="${ep.id}">${esc(buildCurl(ep))}</pre>
+          </div>
+          <h4>Expected Responses</h4>
+          <div class="resp-tabs">${respTabs}</div>
+          ${respPanels}
+        </div>
+      </article>`;
+    });
+
+    html += `</section>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function refreshDynamicSnippets() {
+  const base = document.getElementById('baseUrlInput').value.replace(/\/+$/, '');
+  document.querySelectorAll('.dyn-base').forEach(el => { el.textContent = base; });
+  const epMap = {};
+  API_GROUPS.forEach(g => g.endpoints.forEach(e => epMap[e.id] = e));
+  document.querySelectorAll('.curl-pre').forEach(pre => {
+    const ep = epMap[pre.dataset.epId];
+    if (ep) pre.textContent = buildCurl(ep);
+  });
+}
+
+window.switchResp = function(epId, idx, btn) {
+  const card = document.getElementById(epId);
+  card.querySelectorAll('.resp-tab').forEach(b => b.classList.remove('active'));
+  card.querySelectorAll('.resp-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`resp-${epId}-${idx}`).classList.add('active');
+};
+
+window.copyCurl = function(epId, btn) {
+  const pre = document.querySelector(`.curl-pre[data-ep-id="${epId}"]`);
+  if (!pre) return;
+  const text = pre.textContent;
+  const markCopied = () => {
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = old;
+      btn.classList.remove('copied');
+    }, 1500);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+  } else {
+    fallbackCopy(text, markCopied);
+  }
+};
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); cb(); } catch (_) {}
+  document.body.removeChild(ta);
+}
+
+document.getElementById('searchInput').addEventListener('input', e => renderSidebar(e.target.value));
+document.getElementById('baseUrlInput').addEventListener('input', refreshDynamicSnippets);
+document.getElementById('tokenInput').addEventListener('input', refreshDynamicSnippets);
+
+renderSidebar();
+renderDocs();
+</script>
+</body>
+</html>
